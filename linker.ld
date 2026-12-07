@@ -776,11 +776,28 @@ SECTIONS {
         src/data/rooms/chozodia/chozodia_98.o(.rodata);
         src/data/rooms/chozodia/bg3.o(.rodata);
 
+#if defined(LANG_CA) && !defined(CA_SELFTEST)
+        src/data/shortcut_pointers.o(.rodata);
+    } >rom
+
+    /* GBARunner3 (DSi, 3DS) patches ARM instructions at fixed addresses inside sTransferRom
+       (its configs/BMXP00.json), and stops before the BIOS starts if one of them is not an
+       instruction it knows. The Catalan build is bigger than vanilla up to here, so
+       cable_link_data starts at its vanilla EU address and animated_tiles_data moves after it.
+       See translation/ca/README.md ("GBARunner3"). */
+    ca_transfer_rom 0x0876791C : ALIGN(2) {
+        src/data/cable_link_data.o(.rodata);
+        sTransferRom_After = .;
+        src/data/animated_tiles_data.o(.rodata);
+    } >rom
+    ASSERT(ADDR(.rodata) + SIZEOF(.rodata) <= ADDR(ca_transfer_rom), "LANG_CA: .rodata runs past the vanilla EU address of cable_link_data, 0x0876791C: move more .rodata after it (translation/ca/README.md, GBARunner3)")
+#else
         src/data/animated_tiles_data.o(.rodata);
         src/data/shortcut_pointers.o(.rodata);
         src/data/cable_link_data.o(.rodata);
         sTransferRom_After = .;
     } >rom
+#endif
 
     .data : ALIGN(2) {
         src/samus.o(.data);

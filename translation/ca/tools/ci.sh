@@ -64,6 +64,7 @@ endstep
 step "Catalan EU"
 make REGION=eu LANG_CA=1 -j"$JOBS" > /dev/null
 sha1sum mzm_eu_ca.gba
+python3 "$CA/tools/gbarunner3_check.py" mzm_eu_baserom.gba mzm_eu_ca.gba
 endstep
 
 step "Patch"
@@ -83,6 +84,7 @@ endstep
 
 step "Preview patch (testing only, never released: see translation/ca/TESTING.md)"
 make REGION=eu LANG_CA=1 CA_PREVIEW=1 -j"$JOBS" > /dev/null
+python3 "$CA/tools/gbarunner3_check.py" mzm_eu_baserom.gba mzm_eu_ca_preview.gba
 PREVIEW="$DIST/mzm-cat-$VERSION-PREVIEW-TEST-ONLY.bps"
 python3 "$CA/tools/bps.py" create mzm_eu_baserom.gba mzm_eu_ca_preview.gba "$PREVIEW" \
     --metadata "TEST BUILD, do not distribute. Metroid: Zero Mission en catala $VERSION preview."

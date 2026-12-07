@@ -79,6 +79,9 @@ CA_SHADOWABLE := extracted/data/text_characters.gfx.inc $(CA_GFX_KEYS:%=extracte
 CA_HEADERS := $(patsubst include/%,"%",$(shell grep -rlF --include='*.h' -e LANG_CA include))
 CA_AFFECTED := $(shell grep -rlF --include='*.c' $(foreach p,LANG_CA CA_PREVIEW $(CA_SHADOWABLE) $(CA_HEADERS),-e '$(p)') src)
 $(CA_AFFECTED:.c=.s): $(CA_STAMP)
+# linker.ld moves the transfer ROM back to its vanilla address under LANG_CA (GBARunner3). The
+# Makefile sets LD_SCRIPT after including this file, hence the literal name.
+linker.ld.pp: $(CA_STAMP)
 
 ifeq ($(LANG_CA),1)
   CPPFLAGS += -DLANG_CA -I$(CA_INC) -I$(CA_DIR)/include

@@ -32,7 +32,8 @@ reference/            your private references (e.g. am2r-glossary.csv); gitignor
 build/, dist/         generated files and CI outputs; gitignored
 ```
 
-Upstream files touched: `Makefile` (one `include`); `#ifdef LANG_CA` wraps around vanilla code
+Upstream files touched: `Makefile` (one `include`); `linker.ld` (the transfer ROM kept at its
+vanilla address, see "GBARunner3" below); `#ifdef LANG_CA` wraps around vanilla code
 in `src/data/text_data.c` (the German blocks), the EU half of `sCharacterWidths` in
 `src/data/menus/pause_screen_data.c`, the German helmet position and the generated Catalan title
 in `src/data/menus/game_over_data.c` (loaded by `ca/game_over.h`, included by
@@ -131,6 +132,18 @@ See `TESTING.md` for playtesting in mGBA, with the preview build that shows ever
 
 `make ca-emu-tools` builds `build/gbashot` (headless mGBA: scripted input, screenshots, save
 states) and `build/bpscheck` (checks a patch with mGBA's own loader).
+
+### GBARunner3
+
+GBARunner3 (DSi, 3DS) rewrites ARM `MSR`/`MRS` instructions at addresses listed in its per-game
+config, `configs/BMXP00.json` for the EU game, and with that list turns its JIT off. Eight of
+those addresses are in `sTransferRom` (the multiboot image in `cable_link_data`), which the
+Catalan build would push 0x10C4 bytes later: GBARunner3 then met data it can't handle there and
+stopped before the boot logo. Under `LANG_CA`, `linker.ld` moves `animated_tiles_data` after the
+transfer ROM and pads `cable_link_data` back to its vanilla address, 0x0876791C, with about 16 KB
+to spare. If the translation grows past that, the link fails with an `ASSERT`: move more
+`.rodata` after the transfer ROM. CI runs `tools/gbarunner3_check.py`, which checks that every
+listed address holds the vanilla instruction.
 
 ## Releasing
 
